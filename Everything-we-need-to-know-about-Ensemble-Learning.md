@@ -32,6 +32,7 @@ Under what circumstances does one need to use ensemble methods? Although one wou
 
 ## Simple Ensemble techniques
 **1. Max voting of the results**
+
 MODE: The mode is a statistical term that refers to the most frequently occurring number found in a set of numbers.
 
 In this technique, multiple models are used to make predictions for each data point. The predictions by each model are considered as a separate vote. The prediction which we get from the majority of the models is used as the final prediction.
@@ -57,8 +58,11 @@ For example: For simplicity, I am trimming down the scale of the example to 5 pe
 WEIGHTED AVERAGE= (0.3 * 3)+(0.3 * 2)+(0.3 * 2)+(0.15 * 4)+(0.15 * 3) =3.15 = rounded to nearest integer would give us 3.
 
 ## Advanced Ensemble techniques
-**1. Bagging**
+* **Bagging** to decrease the model’s variance;
+* **Boosting** to decreasing the model’s bias, and;
+* **Stacking** to increasing the predictive force of the classifier.
 
+**1. Bagging**
 The idea behind bagging is combining the results of multiple models to get a generalized result. If you create all the models on the same set of data and combine it then there is a high chance that these models will give the same result since they are getting the same input. One of the techniques to solve this problem is bootstrapping.
 
 Bootstrapping is a sampling technique in which we create subsets of observations from the original data set, with replacement. The size of the subsets is the same as the size of the original set.
@@ -72,8 +76,26 @@ Bagging (or Bootstrap Aggregating) technique uses these subsets (bags) to get a 
 
 ![](http://uc-r.github.io/public/images/analytics/regression_trees/bagging3.png)
 
-**Boosting **
-In this technique, learners are learned sequentially with early learners fitting simple models to the data and then analyzing data for errors. In other words, we fit consecutive trees (random sample) and at every step, the goal is to solve for net error from the prior tree.
+**2. Boosting**
+Boosting is a sequential process,where the first algorithm is trained on the entire data set and the subsequent algorithms are built by fitting the residuals of the first algorithm, thus giving higher weight to those observations that were poorly predicted by the previous model.
 
+Boosting in general decreases the bias error and builds strong predictive models. Boosting has shown better predictive accuracy than bagging, but it also tends to over-fit the training data as well.So, parameter tuning is a crucial part of boosting algorithms to make them avoid over fitting.
 
 ![](https://www.researchgate.net/profile/Maria_Peraita-Adrados/publication/326379229/figure/fig5/AS:647978477948928@1531501516288/A-simple-example-of-visualizing-gradient-boosting.png)
+
+**3. Stacking**
+Stacking is another ensemble model, where a new model is trained from the combined predictions of two (or more) previous model via a meta-classifier or a meta-regressor. The base level models are trained based on a complete training set, then the meta-model is trained on the outputs of the base level model as features.
+
+The base level often consists of different learning algorithms and therefore stacking ensembles are often heterogeneous. 
+
+![](https://cdn-images-1.medium.com/max/1600/0*GHYCJIjkkrP5ZgPh.png)
+
+
+**Advantages/Benefits of ensemble methods**
+1. More accurate prediction results- The ensemble of models will give better performance on the test case scenarios (unseen data) as compared to the individual models in most of the cases
+2. Stable and more robust model- The aggregate result of multiple models is always less noisy than the individual models. This leads to model stability and robustness.
+3. Ensemble models can be used to capture the linear as well as the non-linear relationships in the data.This can be accomplished by using 2 different models and forming an ensemble of the two.
+
+**Disadvantages of ensemble methods**
+1. Reduction in model interpret-ability- Using ensemble methods reduces the model interpret-ability due to increased complexity and makes it very difficult to draw any crucial business insights at the end.
+2. Computation and design time is high- It is not good for real time applications.
