@@ -168,4 +168,4 @@ Let’s consider we are dealing with images. In this case, there are a few ways 
 
 ![](https://s3-ap-south-1.amazonaws.com/av-blog-media/wp-content/uploads/2018/04/Screen-Shot-2018-04-04-at-12.14.45-AM.png)
 
-This technique is known as data augmentation. This usually provides a big leap in improving the accuracy of the model. It can be considered as a mandatory trick in order to improve our predictions.
+This technique is known as data augmentation. This is usually used to improve the accuracy of the model. 
