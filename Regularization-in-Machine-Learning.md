@@ -127,6 +127,7 @@ Such a large value of the regularization coefficient is not that useful. We need
 
 ### L2 & L1 regularization:
 The general cost function with the regularization term added looks like below,
+
 Cost function = Loss (say, binary cross entropy) + Regularization term
 
 As the cost function must be minimized. By adding the regularization term of the weight matrix and regularization parameters, large weights will be driven down in order to minimize the cost function. Adding the regularization component will drive the values of the weight matrix down. This will effectively decorrelate the neural network.
