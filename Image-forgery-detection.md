@@ -29,6 +29,9 @@ I would like to discuss about one specific task in Computer Vision called as Sem
 
 The goal of semantic image segmentation is to label each pixel of an image with a corresponding class of what is being represented. Because we’re predicting for every pixel in the image, this task is commonly referred to as dense prediction.
 
+We would be constructing the below below architecture using the Unet model and SRM filters.
+ 
+
 
 ## **3. Dataset**
 
