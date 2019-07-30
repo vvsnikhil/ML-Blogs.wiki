@@ -133,6 +133,7 @@ Below is the detailed explanation of the architecture:
 
 ## 6. Building the model
 Now that we got an idea of how we build a Unet model, we will be using the below SRM filter to create the noise images.
+
 ![](https://github.com/vvsnikhil/ML-Blogs/blob/master/Srm.PNG?raw=true)
 
 Below is the Keras code to construct the proposed model
