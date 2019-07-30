@@ -274,7 +274,9 @@ model = Model(inputs=[input_img,input_img_filter], outputs=[outputs])
 Here are the results from the above model
 
 Predicted Mask:
+
 ![](https://github.com/vvsnikhil/ML-Blogs/blob/master/Mask_Pred.PNG?raw=true)
 
 Actual Mask:
+
 ![](https://github.com/vvsnikhil/ML-Blogs/blob/master/Mask.PNG?raw=true)
