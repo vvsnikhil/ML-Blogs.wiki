@@ -3,7 +3,8 @@ Table of Contents:
 * What is Semantic Segmentation?
 * Understanding the dataset
 * Understanding Convolution, Max Pooling and Transposed Convolution
-* UNET Architecture and Training
+* UNET Architecture
+* Building the Model
 * Inference
 * Conclusion
 * References
@@ -24,12 +25,10 @@ The challenge consisted of 2 phases.
 This post will be about a deep learning approach to solve the second phase of the challenge. Everything from data cleaning, pre-processing, CNN architecture to training and evaluation will be elaborated.
 
 ## **2. Custom CNN Architecture**
+We propose the below two stream Unet model for phase 2. The RGB stream models visual tampering artifacts, such as unusually high contrast along object edges.The noise stream first obtains the noise feature map by passing input RGB image through an SRM filter layer, and leverages the noise features to provide additional evidence for manipulation classification.A bilinear pooling layer after Unet enables the network to combine the spatial
+co-occurrence features from the two streams. Finally, passing the results through a fully connected layer and a softmax layer, the network produces required mask output.
 
-I would like to discuss about one specific task in Computer Vision called as Semantic Segmentation which we will be using to solve phase2. Even though there are numerous ways to solve this problem, I will talk about a particular architecture namely UNET, which use a Fully Convolutional Network Model for the task.
-
-The goal of semantic image segmentation is to label each pixel of an image with a corresponding class of what is being represented. Because we’re predicting for every pixel in the image, this task is commonly referred to as dense prediction.
-
-We would be constructing the below below architecture using the Unet model and SRM filters.
+We would be constructing the below architecture using the Unet model and SRM filters.
  
 ![](https://github.com/vvsnikhil/ML-Blogs/blob/master/Model.PNG?raw=true)
 
@@ -118,7 +117,7 @@ Transposed convolution (sometimes also called as deconvolution or fractionally s
 On a high level, transposed convolution is exactly the opposite process of a normal convolution i.e., the input volume is a low resolution image and the output volume is a high resolution image.
 
 
-## **5. UNET Architecture and Training**
+## **5. UNET Architecture**
 
 The [UNET](https://arxiv.org/abs/1505.04597?source=post_page---------------------------)was developed by Olaf Ronneberger et al. for Bio Medical Image Segmentation. The architecture contains two paths. First path is the contraction path (also called as the encoder) which is used to capture the context in the image. The encoder is just a traditional stack of convolutional and max pooling layers. The second path is the symmetric expanding path (also called as the decoder) which is used to enable precise localization using transposed convolutions. Thus it is an end-to-end fully convolutional network (FCN), i.e. it only contains Convolutional layers and does not contain any Dense layer because of which it can accept image of any size.
 
@@ -134,4 +133,142 @@ Below is the detailed explanation of the architecture:
 * On a high level, we have the following relationship:
   Input (512x512x3) => Encoder =>(8x8x256) => Decoder =>Ouput (512x512x1)
 
-Now that we got an idea of how we build a Unet model we will be 
+## **6. Building the model **
+Now that we got an idea of how we build a Unet model, we will be using the below SRM filter to create the noise images.
+![](https://github.com/vvsnikhil/ML-Blogs/blob/master/Srm.PNG?raw=true)
+
+Below is the Keras code to construct the proposed model
+
+```
+q = [4.0, 12.0, 2.0]
+filter1 = [[0, 0, 0, 0, 0],
+           [0, -1, 2, -1, 0],
+           [0, 2, -4, 2, 0],
+           [0, -1, 2, -1, 0],
+           [0, 0, 0, 0, 0]]
+filter2 = [[-1, 2, -2, 2, -1],
+           [2, -6, 8, -6, 2],
+           [-2, 8, -12, 8, -2],
+           [2, -6, 8, -6, 2],
+           [-1, 2, -2, 2, -1]]
+filter3 = [[0, 0, 0, 0, 0],
+           [0, 0, 0, 0, 0],
+           [0, 1, -2, 1, 0],
+           [0, 0, 0, 0, 0],
+           [0, 0, 0, 0, 0]]
+
+
+filter1 = np.asarray(filter1, dtype=float) / q[0]
+filter2 = np.asarray(filter2, dtype=float) / q[1]
+filter3 = np.asarray(filter3, dtype=float) / q[2]
+    
+filters = filter1+filter2+filter3
+```
+```
+for x in fakes:
+    image = imread(fake_path+x)
+    processed_image = cv2.filter2D(image,-1,filters)
+    plt.imsave(x,processed_image)
+```
+```
+batch_size = 1
+max_epochs = 100
+input_size = 512
+
+def conv2d_block(input_dim, n_filters, kernel_size=3, batchnorm=True):
+    x = Conv2D(filters=n_filters, kernel_size=(kernel_size, kernel_size), kernel_initializer="he_normal",padding="same") (input_dim)
+    x = BatchNormalization()(x)
+    x = Activation("relu")(x)
+    x = Conv2D(filters=n_filters, kernel_size=(kernel_size, kernel_size), kernel_initializer="he_normal",padding="same")(x)
+    x = BatchNormalization()(x)
+    final_block = Activation("relu")(x)
+    return final_block
+```
+
+```
+input_img = Input((512, 512, 3), name='img1')
+n_filters=16
+batchnorm=True
+dropout=0.5
+# contracting path
+c1 = conv2d_block(input_img, n_filters=n_filters*1, kernel_size=3, batchnorm=batchnorm)
+p1 = MaxPooling2D((2, 2)) (c1)
+p1 = Dropout(dropout*0.5)(p1)
+c2 = conv2d_block(p1, n_filters=n_filters*2, kernel_size=3, batchnorm=batchnorm)
+p2 = MaxPooling2D((2, 2)) (c2)
+p2 = Dropout(dropout)(p2)
+c3 = conv2d_block(p2, n_filters=n_filters*4, kernel_size=3, batchnorm=batchnorm)
+p3 = MaxPooling2D((2, 2)) (c3)
+p3 = Dropout(dropout)(p3)
+c4 = conv2d_block(p3, n_filters=n_filters*8, kernel_size=3, batchnorm=batchnorm)
+p4 = MaxPooling2D(pool_size=(2, 2)) (c4)
+p4 = Dropout(dropout)(p4)
+c5 = conv2d_block(p4, n_filters=n_filters*16, kernel_size=3, batchnorm=batchnorm)
+#Expanding path
+u6 = Conv2DTranspose(n_filters*8, (3, 3), strides=(2, 2), padding='same') (c5)
+#skip_connections
+u6 = concatenate([u6, c4])
+u6 = Dropout(dropout)(u6)
+c6 = conv2d_block(u6, n_filters=n_filters*8, kernel_size=3, batchnorm=batchnorm)
+u7 = Conv2DTranspose(n_filters*4, (3, 3), strides=(2, 2), padding='same') (c6)
+u7 = concatenate([u7, c3])
+u7 = Dropout(dropout)(u7)
+c7 = conv2d_block(u7, n_filters=n_filters*4, kernel_size=3, batchnorm=batchnorm)
+u8 = Conv2DTranspose(n_filters*2, (3, 3), strides=(2, 2), padding='same') (c7)
+u8 = concatenate([u8, c2])
+u8 = Dropout(dropout)(u8)
+c8 = conv2d_block(u8, n_filters=n_filters*2, kernel_size=3, batchnorm=batchnorm)
+u9 = Conv2DTranspose(n_filters*1, (3, 3), strides=(2, 2), padding='same') (c8)
+u9 = concatenate([u9, c1], axis=3)
+u9 = Dropout(dropout)(u9)
+c9 = conv2d_block(u9, n_filters=n_filters*1, kernel_size=3, batchnorm=batchnorm)
+
+output = Conv2D(3, (1, 1), activation='sigmoid') (c9)
+#model1 = Model(inputs=[input_img], outputs=[outputs])
+
+
+input_img_filter = Input((512, 512, 3), name='img2')
+n_filters=16
+batchnorm=True
+dropout=0.5
+
+# contracting path
+c1 = conv2d_block(input_img_filter, n_filters=n_filters*1, kernel_size=3, batchnorm=batchnorm)
+p1 = MaxPooling2D((2, 2)) (c1)
+p1 = Dropout(dropout*0.5)(p1)
+c2 = conv2d_block(p1, n_filters=n_filters*2, kernel_size=3, batchnorm=batchnorm)
+p2 = MaxPooling2D((2, 2)) (c2)
+p2 = Dropout(dropout)(p2)
+c3 = conv2d_block(p2, n_filters=n_filters*4, kernel_size=3, batchnorm=batchnorm)
+p3 = MaxPooling2D((2, 2)) (c3)
+p3 = Dropout(dropout)(p3)
+c4 = conv2d_block(p3, n_filters=n_filters*8, kernel_size=3, batchnorm=batchnorm)
+p4 = MaxPooling2D(pool_size=(2, 2)) (c4)
+p4 = Dropout(dropout)(p4)
+c5 = conv2d_block(p4, n_filters=n_filters*16, kernel_size=3, batchnorm=batchnorm)
+#Expanding path
+u6 = Conv2DTranspose(n_filters*8, (3, 3), strides=(2, 2), padding='same') (c5)
+#skip_connections
+u6 = concatenate([u6, c4])
+u6 = Dropout(dropout)(u6)
+c6 = conv2d_block(u6, n_filters=n_filters*8, kernel_size=3, batchnorm=batchnorm)
+u7 = Conv2DTranspose(n_filters*4, (3, 3), strides=(2, 2), padding='same') (c6)
+u7 = concatenate([u7, c3])
+u7 = Dropout(dropout)(u7)
+c7 = conv2d_block(u7, n_filters=n_filters*4, kernel_size=3, batchnorm=batchnorm)
+u8 = Conv2DTranspose(n_filters*2, (3, 3), strides=(2, 2), padding='same') (c7)
+u8 = concatenate([u8, c2])
+u8 = Dropout(dropout)(u8)
+c8 = conv2d_block(u8, n_filters=n_filters*2, kernel_size=3, batchnorm=batchnorm)
+u9 = Conv2DTranspose(n_filters*1, (3, 3), strides=(2, 2), padding='same') (c8)
+u9 = concatenate([u9, c1], axis=3)
+u9 = Dropout(dropout)(u9)
+c9 = conv2d_block(u9, n_filters=n_filters*1, kernel_size=3, batchnorm=batchnorm)
+
+output_filter = Conv2D(3, (1, 1), activation='sigmoid') (c9)
+
+combined = concatenate([output, output_filter])
+outputs = Conv2D(1, (1, 1), activation='sigmoid') (combined)
+
+model = Model(inputs=[input_img,input_img_filter], outputs=[outputs])
+```
