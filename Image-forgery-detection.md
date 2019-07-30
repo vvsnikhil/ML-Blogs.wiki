@@ -133,3 +133,5 @@ Below is the detailed explanation of the architecture:
 * This is what gives the architecture a symmetric U-shape, hence the name UNET
 * On a high level, we have the following relationship:
   Input (512x512x3) => Encoder =>(8x8x256) => Decoder =>Ouput (512x512x1)
+
+Now that we got an idea of how we build a Unet model we will be 
