@@ -5,7 +5,6 @@ Table of Contents:
 * Understanding Convolution, Max Pooling and Transposed Convolution
 * UNET Architecture
 * Building the Model
-* References
 
 ## **1. Introduction**
 The IEEE Information Forensics and Security Technical Committee (IFS-TC) launched a detection and localization forensics challenge, the First Image Forensics Challenge in 2013 to solve this problem. They provided an open dataset of digital images comprising of images taken under different lighting conditions and forged images created using algorithms such as:
