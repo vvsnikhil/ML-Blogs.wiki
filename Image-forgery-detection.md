@@ -5,8 +5,6 @@ Table of Contents:
 * Understanding Convolution, Max Pooling and Transposed Convolution
 * UNET Architecture
 * Building the Model
-* Inference
-* Conclusion
 * References
 
 ## **1. Introduction**
@@ -280,3 +278,4 @@ Predicted Mask:
 ![](https://github.com/vvsnikhil/ML-Blogs/blob/master/Mask_Pred.PNG?raw=true)
 
 Actual Mask:
+![](https://github.com/vvsnikhil/ML-Blogs/blob/master/Mask.PNG?raw=true)
