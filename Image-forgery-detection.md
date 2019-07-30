@@ -58,6 +58,7 @@ Fake images are a mix of 3 and 4 channel images, however, none of them are noisy
 Before we dive into the UNET model, it is very important to understand the different operations that are typically used in a Convolutional Network. Please make a note of the terminologies used.
 
 i. Convolution operation
+
 There are two inputs to a convolutional operation
 i) A 3D volume (input image) of size (nin x nin x channels)
 ii) A set of ‘k’ filters (also called as kernels or feature extractors) each one of size (f x f x channels), where f is typically 3 or 5.
@@ -133,7 +134,7 @@ Below is the detailed explanation of the architecture:
 * On a high level, we have the following relationship:
   Input (512x512x3) => Encoder =>(8x8x256) => Decoder =>Ouput (512x512x1)
 
-## **6. Building the model **
+## 6. Building the model
 Now that we got an idea of how we build a Unet model, we will be using the below SRM filter to create the noise images.
 ![](https://github.com/vvsnikhil/ML-Blogs/blob/master/Srm.PNG?raw=true)
 
@@ -272,3 +273,10 @@ outputs = Conv2D(1, (1, 1), activation='sigmoid') (combined)
 
 model = Model(inputs=[input_img,input_img_filter], outputs=[outputs])
 ```
+
+Here are the results from the above model
+
+Predicted Mask:
+![](https://github.com/vvsnikhil/ML-Blogs/blob/master/Mask_Pred.PNG?raw=true)
+
+Actual Mask:
