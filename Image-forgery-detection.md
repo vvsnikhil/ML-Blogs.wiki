@@ -19,7 +19,7 @@ The challenge consisted of 2 phases.
 1. Phase 1 required participating teams to classify images as forged or pristine (never manipulated)
 2. Phase 2 required them to detect/localize areas of forgery in forged images
 
-This post will be about a deep learning approach to solve the second phase of the challenge. Everything from data cleaning, pre-processing, CNN architecture to training and evaluation will be elaborated.
+This post will be about a deep learning approach to solve the **phase 2** of the challenge. Everything from data cleaning, pre-processing, CNN architecture to training and evaluation will be elaborated.
 
 ## **2. Custom CNN Architecture**
 We propose the below two stream Unet model for phase 2. The RGB stream models visual tampering artifacts, such as unusually high contrast along object edges.The noise stream first obtains the noise feature map by passing input RGB image through an SRM filter layer, and leverages the noise features to provide additional evidence for manipulation classification.A bilinear pooling layer after Unet enables the network to combine the spatial
