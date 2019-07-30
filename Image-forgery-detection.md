@@ -31,7 +31,7 @@ The goal of semantic image segmentation is to label each pixel of an image with 
 
 We would be constructing the below below architecture using the Unet model and SRM filters.
  
-
+![](https://github.com/vvsnikhil/ML-Blogs/blob/master/Model.PNG?raw=true)
 
 ## **3. Dataset**
 
