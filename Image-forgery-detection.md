@@ -331,7 +331,7 @@ Actual Mask:
 ![](https://github.com/vvsnikhil/ML-Blogs/blob/master/Mask.PNG?raw=true)
 
 
-**Report**
+**Report:**
 
 There is a lot of scope to improve the performance by using data augmentations and also including the pristine images in train data set with default mask.
 
