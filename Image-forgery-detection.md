@@ -332,6 +332,11 @@ Actual Mask:
 
 
 **Report:**
+1. ELA+UNET
+2. ELA + SRM Filter
+3. Fakes+SRM Filter
+
+Out of the above three we have used data augmentations for 1 and 2 unfortunately they have not performed as expected. Model 3 Fake + SRM filter has done reasonably well.
 
 There is a lot of scope to improve the performance for phase 2 by using data augmentations and also including the pristine images in train data set with default mask.
 
