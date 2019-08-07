@@ -19,9 +19,18 @@ The challenge consisted of 2 phases.
 1. Phase 1 required participating teams to classify images as forged or pristine (never manipulated)
 2. Phase 2 required them to detect/localize areas of forgery in forged images
 
-This post will be about a deep learning approach to solve the **phase 2** of the challenge. Everything from data cleaning, pre-processing, CNN architecture to training and evaluation will be elaborated.
+This post will be about a deep learning approach to solve the challenge. Everything from data cleaning, pre-processing, CNN architecture to training and evaluation will be elaborated.
 
 ## **2. Custom CNN Architecture**
+**Phase 1 :**
+
+**Transfer learning**
+
+we use the weights of a pre-trained model, which probably was trained on a much larger dataset and gave much better results in solving its problem, to solve our problem. In other words, we ‘transfer’ the learning of one model to build ours. In our case, we use the VGG16 and ResNet50 network, trained on ImageNet dataset to vectorize images in our dataset as shown below.
+![](https://github.com/vvsnikhil/ML-Blogs/blob/master/Transfer%20learning.png?raw=true)
+
+**Phase 2:**
+
 We propose the below two stream Unet model for phase 2. The RGB stream models visual tampering artifacts, such as unusually high contrast along object edges.The noise stream first obtains the noise feature map by passing input RGB image through an SRM filter layer, and leverages the noise features to provide additional evidence for manipulation classification.A bilinear pooling layer after Unet enables the network to combine the spatial
 co-occurrence features from the two streams. Finally, passing the results through a fully connected layer and a softmax layer, the network produces required mask output.
 
@@ -132,6 +141,38 @@ Below is the detailed explanation of the architecture:
   Input (512x512x3) => Encoder =>(8x8x256) => Decoder =>Ouput (512x512x1)
 
 ## 6. Building the model
+
+**Phase1:**
+```
+resnet_model=ResNet50(weights='imagenet', include_top=False, input_shape=(64, 64, 3))
+
+model_aug=Sequential()
+model_aug.add(resnet_model)
+
+top_model=Sequential()
+top_model.add(Flatten(input_shape=(2, 2, 2048)))
+
+top_model.add(Dense(64, activation='relu'))
+model_aug.add(Dropout(0.2))
+top_model.add(Dense(1, activation='sigmoid'))
+
+model_aug.add(top_model)
+
+for layer in model_aug.layers[0].layers[:171]:
+    layer.trainable=False
+
+model_aug.load_weights('fine_tuned_resnet_adam_weights.h5')
+
+model_aug.compile(loss='binary_crossentropy', optimizer=keras.optimizers.Adam(lr=1e-3), metrics=['accuracy'])
+```
+**Results:**
+Fine-tuned model gave the following results
+Validation accuracy : 94.5%, Validation loss : 0.22
+
+***
+
+**Phase2: **
+
 Now that we got an idea of how we build a Unet model, we will be using the below SRM filter to create the noise images.
 
 ![](https://github.com/vvsnikhil/ML-Blogs/blob/master/Srm.PNG?raw=true)
@@ -281,3 +322,10 @@ Predicted Mask:
 Actual Mask:
 
 ![](https://github.com/vvsnikhil/ML-Blogs/blob/master/Mask.PNG?raw=true)
+
+
+**Sources:**
+
+1. https://towardsdatascience.com/image-forgery-detection-2ee6f1a65442
+2. https://towardsdatascience.com/understanding-semantic-segmentation-with-unet-6be4f42d4b47
+3. https://ieeexplore.ieee.org/abstract/document/4806202
