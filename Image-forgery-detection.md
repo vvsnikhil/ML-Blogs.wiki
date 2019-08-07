@@ -332,7 +332,8 @@ Actual Mask:
 
 
 **Report**
-There is a lot of scope to improve the performance by using data augumentations and also including the pristine images in train data set with default mask.
+
+There is a lot of scope to improve the performance by using data augmentations and also including the pristine images in train data set with default mask.
 
 **Sources:**
 
