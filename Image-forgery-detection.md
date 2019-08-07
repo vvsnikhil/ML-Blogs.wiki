@@ -143,6 +143,12 @@ Below is the detailed explanation of the architecture:
 ## 6. Building the model
 
 **Phase1:**
+
+Apart from VGG16 we also tried bottleneck features from ResNet50 and VGG19 models pre-trained on Image-Net dataset. Features from ResNet50 outperform VGG16.
+VGG16 has given the below test accuracy.
+
+Validation accuracy : 93.5%, Validation loss : 0.35
+
 ```
 resnet_model=ResNet50(weights='imagenet', include_top=False, input_shape=(64, 64, 3))
 
@@ -166,12 +172,13 @@ model_aug.load_weights('fine_tuned_resnet_adam_weights.h5')
 model_aug.compile(loss='binary_crossentropy', optimizer=keras.optimizers.Adam(lr=1e-3), metrics=['accuracy'])
 ```
 **Results:**
-Fine-tuned model gave the following results
+The fine-tuned ResNet50 model was used to predict labels for these patches and gave the following results.
+
 Validation accuracy : 94.5%, Validation loss : 0.22
 
 ***
 
-**Phase2: **
+**Phase2:**
 
 Now that we got an idea of how we build a Unet model, we will be using the below SRM filter to create the noise images.
 
@@ -323,6 +330,9 @@ Actual Mask:
 
 ![](https://github.com/vvsnikhil/ML-Blogs/blob/master/Mask.PNG?raw=true)
 
+
+**Report**
+There is a lot of scope to improve the performance by using data augumentations and also including the pristine images in train data set with default mask.
 
 **Sources:**
 
