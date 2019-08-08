@@ -26,7 +26,7 @@ This post will be about a deep learning approach to solve the challenge. Everyth
 
 **Transfer learning**
 
-we use the weights of a pre-trained model, which probably was trained on a much larger dataset and gave much better results in solving its problem, to solve our problem. In other words, we ‘transfer’ the learning of one model to build ours. In our case, we use the VGG16 and ResNet50 network, trained on ImageNet dataset to vectorize images in our dataset as shown below.
+use the weights of a pre-trained model, which probably was trained on a much larger dataset and gave much better results in solving its problem, to solve our problem. In other words, we ‘transfer’ the learning of one model to build ours. In our case, I used the VGG16 and ResNet50 network, trained on ImageNet dataset to vectorize images in our dataset as shown below.
 ![](https://github.com/vvsnikhil/ML-Blogs/blob/master/Transfer%20learning.png?raw=true)
 
 **Phase 2:**
